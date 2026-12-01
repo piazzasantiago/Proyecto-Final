@@ -36,6 +36,9 @@ function fechaISO(d) {
 }
 
 /** Rango por defecto de la fecha de ingreso de los lotes: el último año. */
+// Cuántos lotes muestra cada columna del tablero antes del botón «Ver más».
+const POR_COLUMNA = 4;
+
 function rangoPorDefecto() {
   const hoy = new Date();
   const desde = new Date(hoy);
@@ -78,6 +81,8 @@ export default function LotesPage() {
   // Galpones activos y sin lote en curso: los únicos que pueden recibir un lote nuevo.
   const [galponesLibres, setGalponesLibres] = useState([]);
   const [modalMode, setModalMode] = useState(null); // null | "create" | "edit"
+  // Lotes visibles por columna del tablero (si no figura, se muestran POR_COLUMNA).
+  const [mostrar, setMostrar] = useState({});
   // Atajos del panel principal: abrir los lotes con el código de un lote buscado.
   // Atajo desde una alerta del panel: además del código del lote, limpia el
   // rango de fechas, porque un lote que entró hace más de un año queda fuera
@@ -97,8 +102,9 @@ export default function LotesPage() {
       if (galponFilter) params.id_galpon = galponFilter;
       if (fechaDesde) params.fecha_desde = fechaDesde;
       if (fechaHasta) params.fecha_hasta = fechaHasta;
-      const data = await listLotes(params);
-      const lista = data.results ?? data;
+      // Se traen todos los lotes del rango (la API pagina de a 16) y cada
+      // columna del tablero decide cuántos mostrar.
+      const lista = await traerTodas(listLotes, params);
       setLotes(lista);
       // Si el lote seleccionado ya no está en la lista (p. ej. por el rango), se elige el primero.
       setSelectedId((actual) =>
@@ -129,6 +135,7 @@ export default function LotesPage() {
   }
 
   useEffect(() => {
+    setMostrar({});
     fetchLotes();
     traerTodas(listGalpones, { estado: "A" })
       .then(setGalpones)
@@ -197,6 +204,42 @@ export default function LotesPage() {
     } catch (err) {
       await avisar({ titulo: "No se pudo realizar el vaciado", mensaje: err.message });
     }
+  }
+
+  /**
+   * Las tarjetas de una columna del tablero: las primeras POR_COLUMNA y un
+   * botón «Ver más» que suma otras tantas. Si el lote seleccionado quedaría
+   * oculto, la columna se estira hasta mostrarlo.
+   */
+  function renderColumna(key) {
+    const todos = porEstado[key];
+    const pedidos = mostrar[key] ?? POR_COLUMNA;
+    const indiceSeleccionado = todos.findIndex((l) => l.id_lote === selectedId);
+    const limite = Math.max(pedidos, indiceSeleccionado + 1);
+    const restantes = todos.length - limite;
+    return (
+      <>
+        {todos.slice(0, limite).map(renderLoteCard)}
+        {restantes > 0 && (
+          <button
+            type="button"
+            className="kanban-ver-mas"
+            onClick={() => setMostrar((m) => ({ ...m, [key]: limite + POR_COLUMNA }))}
+          >
+            Ver más <span>({restantes})</span>
+          </button>
+        )}
+        {restantes <= 0 && pedidos > POR_COLUMNA && (
+          <button
+            type="button"
+            className="kanban-ver-mas"
+            onClick={() => setMostrar((m) => ({ ...m, [key]: POR_COLUMNA }))}
+          >
+            Ver menos
+          </button>
+        )}
+      </>
+    );
   }
 
   function renderLoteCard(lote) {
@@ -448,7 +491,7 @@ export default function LotesPage() {
                 {porEstado[key].length === 0 && (
                   <div className="empty-state" style={{ padding: "20px 10px", fontSize: 13 }}>Sin lotes</div>
                 )}
-                {porEstado[key].map(renderLoteCard)}
+                {renderColumna(key)}
               </div>
             ))}
           </div>

@@ -451,6 +451,13 @@
   .lote-card{background:var(--surface); border-radius:14px; border:1px solid var(--borde-card); padding:14px; cursor:pointer; transition:.15s; display:flex; flex-direction:column; gap:9px;}
   .lote-card:hover{border-color:var(--green-600);}
   .lote-card.card-selected{background:var(--green-100); border-color:var(--green-600);}
+  /* «Ver más» / «Ver menos» al pie de cada columna del tablero de lotes */
+  .kanban-ver-mas{
+    width:100%; padding:9px 12px; border:1px dashed color-mix(in srgb, var(--gray-500) 45%, transparent); border-radius:12px; background:transparent;
+    font:inherit; font-size:13.5px; font-weight:600; color:var(--green-700); cursor:pointer; transition:background .15s, border-color .15s;
+  }
+  .kanban-ver-mas span{font-weight:500; color:var(--gray-500);}
+  .kanban-ver-mas:hover{background:var(--green-50); border-color:var(--green-600);}
   .lc-top{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:6px 8px;}
   .lc-top .badge{margin-left:auto; flex-shrink:0;}
   .lc-top > div:first-child{flex:1 1 0; min-width:0; overflow-wrap:anywhere;}
