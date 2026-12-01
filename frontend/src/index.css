@@ -371,9 +371,6 @@
   .sev-green .alert-icon{color:var(--green-700);}
   .alert-top{display:flex; align-items:center; gap:8px; margin-bottom:2px; flex-wrap:wrap;}
   .alert-top b{font-size:15px; color:var(--gray-900); font-weight:600;}
-  .status-tag{font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.3px; padding:2px 8px; border-radius:20px;}
-  .tag-pendiente{background:var(--red-100); color:var(--red-500);}
-  .tag-resuelta{background:var(--green-100); color:var(--green-700);}
   .alert-sub{font-size:13.5px; color:var(--gray-500);}
 
   .quick-actions{display:flex; gap:12px; margin-top:18px; flex-wrap:wrap;}
@@ -433,11 +430,9 @@
   }
   .producto-card:hover{border-color:var(--green-600);}
   .producto-card.card-selected{background:var(--green-100); border-color:var(--green-600);}
-  .pc-icon{
-    width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center;
-    background:var(--green-100); color:var(--green-700); font-size:16px;
-  }
-  .producto-card.card-selected .pc-icon{background:var(--surface);}
+  .pc-icon{width:38px; height:38px; display:flex; align-items:center; justify-content:center;}
+  .pc-icon .icono-huevo{width:24px; height:31px;}
+  .pc-icon-inactivo{opacity:.45; filter:grayscale(1);}  /* producto dado de baja: el huevo apagado */
   .pc-top{display:flex; align-items:flex-start; justify-content:space-between; gap:8px;}
   .pc-name{font-size:14.5px; font-weight:700; color:var(--gray-900); line-height:1.3;}
   .pc-desc{font-size:12.5px; color:var(--gray-500); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
@@ -498,11 +493,6 @@
   tbody tr:hover{background:var(--green-50);}
   tbody tr.row-selected{background:var(--green-100);}
   tbody tr:last-child td{border-bottom:none;}
-  .badge{display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-size:12.5px; font-weight:700;}
-  .badge-green{background:var(--green-100); color:var(--green-700);}
-  .badge-gold{background:var(--gold-100); color:var(--gold-texto);}
-  .badge-red{background:var(--red-100); color:var(--red-500);}
-  .badge-gray{background:var(--gray-200); color:var(--gray-700);}
   .row-actions{display:flex; gap:4px;}
   .icon-btn{width:28px; height:28px; border-radius:7px; border:1px solid var(--gray-300); background:var(--surface); color:var(--gray-700); display:inline-flex; align-items:center; justify-content:center; font-size:13px; cursor:pointer;}
   .icon-btn:hover{border-color:var(--green-600); color:var(--green-700);}
@@ -775,8 +765,6 @@
   .uc-head-user{display:flex; align-items:center; gap:11px;}
   .uc-head-user h3{line-height:1.25;}
   .uc-head-user .sub{font-size:13.5px; color:var(--gray-500); margin-top:2px;}
-
-  .badge-gray{background:var(--gray-200); color:var(--gray-700);}
 
   /* Segunda fila de acciones del panel de detalle */
   .detail-actions-sec{padding-top:0; border-top:none;}
@@ -1079,12 +1067,24 @@
 .bar-hoy{background:var(--barra-hoy);}
 /* Los accesos directos son botones de verdad, pero se ven como las tarjetas. */
 .qa-btn{font:inherit; color:inherit; text-align:left; align-items:flex-start;}
-/* Stock: cada producto toma el mismo tono en su tarjeta y en el anillo. */
-.stock-icon-dato{width:42px; height:42px; font-size:19px;}
-.stock-tono-a{background:var(--green-100); color:var(--green-700);}
-.stock-tono-b{background:var(--gold-100); color:var(--gold-texto);}
+/* Stock: cada producto toma un verde de la escala, el mismo en su barra y en
+   la barra de reparto. Van de oscuro a claro (en el tema oscuro, al revés),
+   para no confundirse con los colores de los estados (ámbar = pendiente,
+   gris = finalizado). */
+:root{
+  --serie-1:#1B4A34; --serie-2:#2E8A5C; --serie-3:#57BB89; --serie-4:#A8D8BE;
+  --huevo-cascara:#F3E9D6; --huevo-borde:#C9B48E;
+}
+:root[data-theme="dark"]{
+  --serie-1:#A8D8BE; --serie-2:#6FB894; --serie-3:#3F8A64; --serie-4:#2A5E45;
+  --huevo-cascara:#E6DAC2; --huevo-borde:#A8936C;
+}
+/* Ícono del producto: un huevo dibujado, del color de la cáscara, sin círculo de fondo. */
+.stock-icon-dato{width:42px; height:42px; background:none;}
+.icono-huevo{display:block;}
+.icono-huevo path{fill:var(--huevo-cascara); stroke:var(--huevo-borde); stroke-width:1;}
+.stock-huevo{width:22px; height:28px;}
 .stock-tono-c{background:var(--gray-200); color:var(--gray-700);}
-.stock-tono-d{background:var(--green-100); color:var(--green-900);}
 
 /* ── Panel principal: navegación y datos accionables ─────────────────────── */
 .page-header-actions{display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:flex-end;}
@@ -1202,7 +1202,8 @@ a.stock-link:hover{background:var(--green-100); box-shadow:0 2px 8px rgba(18,52,
 
 /* ── Tipografía de títulos: Inter SemiBold ──────────────────────────────────
    Se aplica solo a lo que tiene peso visual (títulos, menú, números grandes).
-   Tablas, formularios y texto chico siguen con la fuente del sistema.
+   Tablas, formularios y texto chico siguen con la fuente del sistema
+   (salvo los estados, ver el bloque siguiente).
    Para volver atrás basta con borrar este bloque. */
 :root{ --fuente-titulos:'Inter Variable','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; }
 .page-header h1,.card-title h3,.detail-head h3,.modal-header h3,.dialogo-texto h3,
@@ -1210,6 +1211,28 @@ a.stock-link:hover{background:var(--green-100); box-shadow:0 2px 8px rgba(18,52,
   font-family:var(--fuente-titulos); font-weight:600; letter-spacing:-0.01em;
 }
 .sb-item,.sb-section-label{font-family:var(--fuente-titulos);}
+/* ── Estados: punto de color + texto ─────────────────────────────────────────
+   Pendiente, Finalizado, Activo, En producción... se muestran como un punto de
+   color seguido del texto en mayúsculas, sin pastilla de fondo. Es el mismo estilo que ya
+   usaba el celular; ahora vale para todas las pantallas. El color del punto
+   lo da la variante (.badge-green, .tag-pendiente, .mapa-prod, etc.). */
+.badge,.status-tag,.mapa-chip{
+  --punto:var(--gray-500);
+  display:inline-flex; align-items:center; gap:7px; padding:0; border:none; border-radius:0;
+  background:none; color:var(--gray-900);
+  font-family:var(--fuente-titulos); font-size:12px; font-weight:600;
+  letter-spacing:.05em; text-transform:uppercase; white-space:nowrap;
+}
+.badge::before,.status-tag::before,.mapa-chip::before{
+  content:""; width:7px; height:7px; border-radius:50%; background:var(--punto); flex:none;
+}
+.badge-green,.tag-resuelta,.mapa-chip.mapa-prod{--punto:var(--green-600);}
+.badge-gold,.mapa-chip.mapa-trans{--punto:var(--gold-500);}
+.badge-red,.tag-pendiente{--punto:var(--red-500);}
+.badge-gray,.mapa-chip.mapa-sinlote,.mapa-chip.mapa-inactivo{--punto:var(--gray-500);}
+/* El rol del usuario no es un estado: va como texto, sin punto. */
+.badge.badge-rol{color:var(--gray-500); font-size:13.5px; font-weight:500; letter-spacing:0; text-transform:none;}
+.badge.badge-rol::before{content:none;}
 
 /* ── Tutorial guiado (components/Tutorial.jsx) ─────────────────────────────── */
 .tut-velo{position:fixed; inset:0; z-index:700; touch-action:none;}
@@ -1622,11 +1645,6 @@ a.stock-link:hover{background:var(--green-100); box-shadow:0 2px 8px rgba(18,52,
   }
   .alertas-ver-todas:active{transform:scale(.98);}
   .card:not(.alertas-todas) .alerta-extra{display:none;}
-
-  /* Estado como punto de color + texto (en lugar de pastilla): se lee más rápido y ocupa menos */
-  .page-body-split > :not(.detail-panel) .badge{background:none; padding:0; gap:6px; font-size:12.5px;}
-  .page-body-split > :not(.detail-panel) .badge::before{content:""; width:8px; height:8px; border-radius:50%; background:currentColor; flex:none;}
-  .page-body-split .data-table tbody .badge{background:none;}
 }
 
 @media (max-width:700px){
@@ -1852,14 +1870,14 @@ a.stock-link:hover{background:var(--green-100); box-shadow:0 2px 8px rgba(18,52,
 .alert-link .alert-top{display:contents;}
 .alert-link .alert-top b{order:1; white-space:nowrap; font-size:14px; font-weight:600; color:#1f2a24;}
 .alert-link .alert-sub{order:2; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:13px; color:#4a5750;}
-.alert-link .status-tag{order:3; margin-left:auto; flex-shrink:0; background:rgba(255,255,255,.65); color:#3a443e;}
+.alert-link .status-tag{order:3; margin-left:auto; flex-shrink:0; color:#3a443e;}
 .alert-grupo-titulo{margin:10px 0 8px;}
 :root[data-theme="dark"] .alert-link.sev-red{background:rgba(220,70,80,.22);}
 :root[data-theme="dark"] .alert-link.sev-gold{background:rgba(230,170,50,.2);}
 :root[data-theme="dark"] .alert-link.sev-green{background:rgba(60,190,100,.2);}
 :root[data-theme="dark"] .alert-link .alert-top b{color:#f1f5f2;}
 :root[data-theme="dark"] .alert-link .alert-sub{color:#c3cec7;}
-:root[data-theme="dark"] .alert-link .status-tag{background:rgba(255,255,255,.12); color:#e3ebe6;}
+:root[data-theme="dark"] .alert-link .status-tag{color:#e3ebe6;}
 @media (max-width:700px){
   .alert-link.alert-item{height:auto; min-height:52px; padding:8px 12px;}
   .alert-link .alert-text{flex-wrap:wrap; row-gap:0;}
@@ -1912,6 +1930,13 @@ a.alert-link.sev-green:hover{background:#cdf5cf;}
   .data-table td.col-auditoria{width:44px;}
 }
 @media (min-width:1101px) and (max-width:1599px){ .page-body-split .col-opcional-2{display:none;} }
+/* Con el panel de detalle abierto, en pantallas medianas la tabla puede no
+   entrar: las columnas marcadas con .col-partible (fecha con hora, nombre del
+   proveedor) pasan a dos renglones, solo si hace falta, para que no se corte
+   la columna de estado. */
+@media (min-width:1101px){
+  .page-body-split > .list-panel tbody td.col-partible{white-space:normal; min-width:96px;}
+}
 
 /* ── Stock actual (escritorio): reparto en una barra y una fila por producto ── */
 .stock-reparto{display:none;}
@@ -1924,7 +1949,8 @@ a.alert-link.sev-green:hover{background:#cdf5cf;}
     background:none; border-radius:10px; padding:10px 8px; text-align:left; border-bottom:1px solid var(--gray-200);
   }
   .stock-item:last-child{border-bottom:none;}
-  .stock-item .stock-icon-dato{width:34px; height:34px; font-size:15px; grid-column:1;}
+  .stock-item .stock-icon-dato{width:34px; height:34px; grid-column:1;}
+  .stock-item .stock-huevo{width:19px; height:24px;}
   .stock-item .stock-label{grid-column:2; grid-row:1; font-size:14.5px; font-weight:600; color:var(--gray-900);}
   .stock-item .stock-size-tag{grid-column:3; grid-row:1;}
   .stock-item .stock-bar{grid-column:4; grid-row:1; margin-top:0; height:14px;}
@@ -2630,20 +2656,19 @@ a.alert-link.sev-green:hover{background:#cdf5cf;}
 .mapa-tile:active{transform:scale(.96);}
 .mapa-tile.elegido{box-shadow:0 0 0 2px var(--gray-900);}
 .mapa-tile .mapa-punto{position:absolute; top:6px; right:6px;}
-.mapa-tile.mapa-prod,.mapa-chip.mapa-prod{background:var(--green-100); color:var(--green-800);}
+.mapa-tile.mapa-prod{background:var(--green-100); color:var(--green-800);}
 @supports (background:color-mix(in srgb, red 10%, white)){
-  .mapa-tile.mapa-prod,.mapa-chip.mapa-prod{background:color-mix(in srgb, var(--green-600) 24%, var(--surface)); border-color:color-mix(in srgb, var(--green-600) 45%, var(--surface));}
-  .mapa-tile.mapa-trans,.mapa-chip.mapa-trans{background:color-mix(in srgb, var(--gold-500) 30%, var(--surface)); border-color:color-mix(in srgb, var(--gold-500) 50%, var(--surface));}
+  .mapa-tile.mapa-prod{background:color-mix(in srgb, var(--green-600) 24%, var(--surface)); border-color:color-mix(in srgb, var(--green-600) 45%, var(--surface));}
+  .mapa-tile.mapa-trans{background:color-mix(in srgb, var(--gold-500) 30%, var(--surface)); border-color:color-mix(in srgb, var(--gold-500) 50%, var(--surface));}
 }
-.mapa-tile.mapa-trans,.mapa-chip.mapa-trans{background:var(--gold-100); color:var(--gold-texto);}
+.mapa-tile.mapa-trans{background:var(--gold-100); color:var(--gold-texto);}
 .mapa-tile.mapa-sinlote{background:transparent; color:var(--gray-500); border:1.5px dashed var(--gray-500);}
-.mapa-chip.mapa-sinlote,.mapa-chip.mapa-inactivo{background:var(--gray-200); color:var(--gray-700);}
 .mapa-tile.mapa-inactivo{background:var(--gray-200); color:var(--gray-500); opacity:.75;}
 .mapa-detalle{flex:1 1 300px; min-width:0; min-height:92px; padding:12px 16px; border-radius:var(--radio-tarjeta); background:var(--gray-100); display:flex; flex-direction:column; justify-content:center; gap:8px;}
 .mapa-detalle-top{display:flex; align-items:center; gap:8px; flex-wrap:nowrap; min-width:0;}
 .mapa-detalle-top > b{font-size:15px; white-space:nowrap;}
 .mapa-detalle-top .link{margin-left:auto; white-space:nowrap;}
-.mapa-chip{padding:2px 9px; border-radius:11px; font-size:11.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
+.mapa-chip{overflow:hidden; text-overflow:ellipsis; min-width:0;}
 .mapa-detalle-datos{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; font-size:12px; color:var(--gray-500);}
 .mapa-detalle-datos span{display:flex; flex-direction:column; gap:1px; min-width:0;}
 .mapa-detalle-datos b{font-size:13.5px; color:var(--gray-900); font-weight:600; white-space:nowrap;}
@@ -2662,3 +2687,41 @@ a.alert-link.sev-green:hover{background:#cdf5cf;}
   .alertas-scroll::-webkit-scrollbar{width:6px;}
   .alertas-scroll::-webkit-scrollbar-thumb{background:var(--gray-300); border-radius:3px;}
 }
+
+/* ── Informes · Indicadores: resumen del período y gráfica de línea ──────────
+   El resumen es una sola tarjeta con cuatro datos separados por líneas finas
+   (sin íconos); la gráfica se dibuja al ancho real, con textos chicos y el
+   valor de cada día al pasar el mouse. */
+.resumen-indicadores{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding:0; margin-bottom:18px;}
+.resumen-dato{display:flex; flex-direction:column; gap:6px; padding:18px 22px; min-width:0;}
+.resumen-dato + .resumen-dato{border-left:1px solid var(--gray-200);}
+.resumen-etiqueta{font-size:13px; color:var(--gray-500);}
+.resumen-valor{
+  font-family:var(--fuente-titulos); font-size:28px; font-weight:600; letter-spacing:-0.02em; line-height:1.1;
+  color:var(--gray-900); font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+.resumen-valor small{font-size:14px; font-weight:500; letter-spacing:0; color:var(--gray-500); margin-left:5px;}
+@media (max-width:700px){
+  .resumen-indicadores{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .resumen-dato{padding:14px 16px;}
+  .resumen-dato:nth-child(odd){border-left:none;}
+  .resumen-dato:nth-child(n+3){border-top:1px solid var(--gray-200);}
+  .resumen-valor{font-size:23px;}
+}
+
+.grafico-indicador{margin-top:6px;}
+.grafico-svg{display:block; max-width:100%; font-family:var(--fuente-titulos); font-variant-numeric:tabular-nums; touch-action:pan-y;}
+.grafico-grilla{stroke:var(--linea-grafico); stroke-width:1;}
+.grafico-eje{font-size:11.5px; fill:var(--gray-500);}
+.grafico-linea{fill:none; stroke:var(--serie-real); stroke-width:2; stroke-linejoin:round; stroke-linecap:round;}
+.grafico-punto{fill:var(--serie-real); stroke:var(--surface); stroke-width:2;}
+.grafico-guia{stroke:var(--gray-300); stroke-width:1;}
+.grafico-objetivo{stroke:var(--gold-500); stroke-width:1.5; stroke-dasharray:5 5;}
+.grafico-objetivo-texto{font-size:11.5px; font-weight:600; fill:var(--gold-texto);}
+.grafico-globo{fill:var(--surface); stroke:var(--gray-300); stroke-width:1;}
+.grafico-globo-fecha{font-size:11px; fill:var(--gray-500);}
+.grafico-globo-valor{font-size:14px; font-weight:600; fill:var(--gray-900);}
+.grafico-leyenda{display:flex; gap:18px; flex-wrap:wrap; margin-top:10px; font-size:13px; color:var(--gray-700);}
+.grafico-leyenda span{display:inline-flex; align-items:center; gap:8px;}
+.leyenda-linea{width:18px; height:0; border-top:2px solid var(--serie-real);}
+.leyenda-linea.leyenda-objetivo{border-top:1.5px dashed var(--gold-500);}
