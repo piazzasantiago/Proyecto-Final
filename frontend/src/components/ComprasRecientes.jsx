@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { listCompras } from "../api/compras";
 import CompraFormModal from "./CompraFormModal";
 
@@ -124,9 +125,13 @@ export default function ComprasRecientes({ proveedorId, materiaPrimaId, unidad }
           Mostrando las últimas {compras.length} de {total} compras.
         </div>
       )}
-      {abierta && (
-        <CompraFormModal initialData={abierta} soloLectura onClose={() => setAbierta(null)} />
-      )}
+      {/* La ventana se dibuja en <body> (como la de auditoría): dentro del panel de
+          detalle quedaba por debajo del encabezado fijo de la página al desplazar. */}
+      {abierta &&
+        createPortal(
+          <CompraFormModal initialData={abierta} soloLectura onClose={() => setAbierta(null)} />,
+          document.body
+        )}
     </div>
   );
 }
