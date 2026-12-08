@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { buscarSimilares } from "../api/materias-primas";
 import Combobox from "./Combobox";
+import { avisarClicFuera } from "../utils/modal";
 
 const emptyForm = {
   materia_prima: "",
@@ -82,7 +83,7 @@ export default function MateriaPrimaFormModal({ initialData, onClose, onSubmit }
   }
 
   return (
-    <div className="modal-overlay active" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="modal-overlay active" onClick={avisarClicFuera}>
       <div className="modal-card">
         <div className="modal-header">
           <h3>{isEdit ? "Editar materia prima" : "Nueva materia prima"}</h3>

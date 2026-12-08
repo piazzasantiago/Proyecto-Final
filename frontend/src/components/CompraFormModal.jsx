@@ -5,6 +5,7 @@ import { createProveedor, listProveedores } from "../api/proveedores";
 import Combobox from "./Combobox";
 import MateriaPrimaFormModal from "./MateriaPrimaFormModal";
 import ProveedorFormModal from "./ProveedorFormModal";
+import { avisarClicFuera } from "../utils/modal";
 
 // Debe coincidir con el max_length de `observaciones` en el serializer.
 const OBSERVACIONES_MAX = 500;
@@ -350,7 +351,7 @@ export default function CompraFormModal({
     <>
     <div
       className="modal-overlay active"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      onClick={(e) => (soloLectura ? e.target === e.currentTarget && onClose() : avisarClicFuera(e))}
     >
       <div className="modal-card" style={{ maxWidth: 860 }}>
         <div className="modal-header">

@@ -3,6 +3,7 @@ import { createDescarte, updateDescarte } from "../api/descartes";
 import { listLotes } from "../api/lotes";
 import { traerTodas } from "../api/paginado";
 import Combobox from "./Combobox";
+import { avisarClicFuera } from "../utils/modal";
 
 // Debe coincidir con el max_length de `observaciones` en el serializer.
 const OBSERVACIONES_MAX = 500;
@@ -346,7 +347,7 @@ export default function DescarteFormModal({
   return (
     <div
       className="modal-overlay active"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      onClick={avisarClicFuera}
     >
       <div className="modal-card" style={{ maxWidth: 860 }}>
         <div className="modal-header">

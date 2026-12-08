@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createSalida, updateSalida } from "../api/salidas";
 import Combobox from "./Combobox";
+import { avisarClicFuera } from "../utils/modal";
 
 // Debe coincidir con el max_length de `observaciones` en el serializer.
 const OBSERVACIONES_MAX = 500;
@@ -170,7 +171,7 @@ export default function SalidaFormModal({ productos = [], initialData, onClose, 
   return (
     <div
       className="modal-overlay active"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      onClick={avisarClicFuera}
     >
       <div className="modal-card" style={{ maxWidth: 760 }}>
         <div className="modal-header">

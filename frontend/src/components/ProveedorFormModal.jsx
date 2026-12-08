@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { buscarSimilares } from "../api/proveedores";
+import { avisarClicFuera } from "../utils/modal";
 
 const emptyForm = { nombre: "", cuit: "", email: "", telefono: "", direccion: "" };
 
@@ -91,7 +92,7 @@ export default function ProveedorFormModal({ initialData, onClose, onSubmit }) {
     );
 
   return (
-    <div className="modal-overlay active" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="modal-overlay active" onClick={avisarClicFuera}>
       <div className="modal-card">
         <div className="modal-header">
           <h3>{isEdit ? "Editar proveedor" : "Nuevo proveedor"}</h3>

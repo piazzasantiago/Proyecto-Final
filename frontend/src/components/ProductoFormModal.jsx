@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { avisarClicFuera } from "../utils/modal";
 
 const emptyForm = {
   producto: "",
@@ -45,7 +46,7 @@ export default function ProductoFormModal({ initialData, onClose, onSubmit }) {
   }
 
   return (
-    <div className="modal-overlay active" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="modal-overlay active" onClick={avisarClicFuera}>
       <div className="modal-card">
         <div className="modal-header">
           <h3>{isEdit ? "Editar producto" : "Nuevo producto"}</h3>
