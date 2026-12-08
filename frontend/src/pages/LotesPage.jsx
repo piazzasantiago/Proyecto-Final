@@ -70,6 +70,8 @@ export default function LotesPage() {
   const [galpones, setGalpones] = useState([]);
   // Lotes comprados (compras finalizadas) que esperan ser asignados a un galpón.
   const [lotesPendientes, setLotesPendientes] = useState([]);
+  // Para no mostrar «No hay lotes esperando…» antes de que llegue la respuesta.
+  const [pendientesCargados, setPendientesCargados] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -131,6 +133,8 @@ export default function LotesPage() {
       setLotesPendientes(data.results ?? data);
     } catch {
       setLotesPendientes([]);
+    } finally {
+      setPendientesCargados(true);
     }
   }
 
@@ -374,25 +378,20 @@ export default function LotesPage() {
         {esAdministrador && (
           <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", justifyContent: "flex-end" }}>
             {lotesPendientes.length > 0 && (
-              <div
-                role="alert"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  padding: "8px 12px",
-                  borderRadius: 8,
-                  background: "var(--red-100)",
-                  border: "1px solid var(--red-borde)",
-                  color: "var(--red-texto)",
-                  fontSize: 13,
-                  fontWeight: 600,
-                }}
-              >
+              <div role="alert" className="aviso-lotes aviso-lotes-pendientes">
                 <i className="fa-solid fa-triangle-exclamation"></i>
                 {lotesPendientes.length === 1
                   ? "Hay 1 lote esperando ser asignado a un galpón"
                   : `Hay ${lotesPendientes.length} lotes esperando ser asignados a un galpón`}
+              </div>
+            )}
+            {pendientesCargados && lotesPendientes.length === 0 && (
+              <div
+                className="aviso-lotes aviso-lotes-vacio"
+                title="Para cargar un lote nuevo, primero registrá y finalizá una compra de lotes en Compras."
+              >
+                <i className="fa-solid fa-circle-info"></i>
+                No hay lotes esperando ser asignados a un galpón
               </div>
             )}
             <button
