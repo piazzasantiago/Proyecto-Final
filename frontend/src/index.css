@@ -1219,16 +1219,18 @@ a.stock-link:hover{background:var(--green-100); box-shadow:0 2px 8px rgba(18,52,
   .sb-marca.fase-entrando .sb-marca-logo{animation:none; -webkit-mask-image:none; mask-image:none;}
 }
 
-/* ── Tipografía de títulos: Inter SemiBold ──────────────────────────────────
-   Se aplica solo a lo que tiene peso visual (títulos, menú, números grandes).
-   Tablas, formularios y texto chico siguen con la fuente del sistema
-   (salvo los estados, ver el bloque siguiente).
-   Para volver atrás basta con borrar este bloque. */
+/* ── Tipografía: Inter en toda la aplicación ─────────────────────────────────
+   Toda la interfaz (tarjetas, paneles de detalle, tablas, formularios, menú y
+   usuario) usa Inter, incluida en el proyecto, para que el texto se vea igual
+   en todas las pantallas y en cualquier computadora. Los títulos, el menú y
+   los números grandes van además en SemiBold; los estados, en mayúsculas
+   (ver el bloque siguiente). */
 :root{ --fuente-titulos:'Inter Variable','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; }
 .page-header h1,.card-title h3,.detail-head h3,.modal-header h3,.dialogo-texto h3,
 .login-panel h1,.login-form h2,.kpi-card .value,.sb-marca-saludo{
   font-family:var(--fuente-titulos); font-weight:600; letter-spacing:-0.01em;
 }
+body{font-family:var(--fuente-titulos);}
 .sb-item,.sb-section-label{font-family:var(--fuente-titulos);}
 /* ── Estados: punto de color + texto ─────────────────────────────────────────
    Pendiente, Finalizado, Activo, En producción... se muestran como un punto de
@@ -1316,7 +1318,9 @@ a.stock-link:hover{background:var(--green-100); box-shadow:0 2px 8px rgba(18,52,
 .detail-actions .btn-danger-ghost:hover{background:var(--red-100); border-color:transparent; color:var(--red-texto);}
 
 /* Números: dígitos del mismo ancho para que las columnas alineen; títulos grandes más juntos. */
-.kpi-card .value,.data-table td,.plan-table td,.bar-col b,.detail-row span,.paginacion,.kpi-delta{font-variant-numeric:tabular-nums;}
+/* Cifras de ancho fijo solo en columnas de números: con Inter, tabular-nums también
+   ensancha el guion y los códigos se verían separados (L - 2026 - 091). */
+.kpi-card .value,.data-table td[data-num],.plan-table td,.bar-col b,.paginacion,.kpi-delta{font-variant-numeric:tabular-nums;}
 .page-header h1,.login-panel h1,.kpi-card .value{letter-spacing:-0.02em;}
 
 /* El buscador usaba el fondo por defecto del navegador: en oscuro quedaba gris neutro. */
