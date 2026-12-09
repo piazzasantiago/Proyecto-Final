@@ -339,13 +339,13 @@ export default function RecoleccionesPage() {
                         <td>{rec.lote?.codigo ?? "—"}</td>
                         <td>{(rec.lineas ?? []).length}</td>
                         <td>{totalUnidades(rec).toLocaleString("es-AR")}</td>
-                        <td>{formatFecha(rec.fecha)}</td>
+                        <td className="col-partible">{formatFecha(rec.fecha)}</td>
                         <td>
                           <span
                             className={`badge ${
                               rec.estado === ESTADO_PENDIENTE
                                 ? "badge-gold"
-                                : "badge-gray"
+                                : "badge-green"
                             }`}
                           >
                             {rec.estado_display}
@@ -388,7 +388,7 @@ export default function RecoleccionesPage() {
                   className={`badge ${
                     selected.estado === ESTADO_PENDIENTE
                       ? "badge-gold"
-                      : "badge-gray"
+                      : "badge-green"
                   }`}
                 >
                   {selected.estado_display}

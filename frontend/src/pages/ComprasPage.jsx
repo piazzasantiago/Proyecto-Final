@@ -324,7 +324,7 @@ export default function ComprasPage() {
                         style={{ cursor: "pointer" }}
                       >
                         <td>{c.nro_comprobante}</td>
-                        <td>{c.proveedor?.nombre ?? "—"}</td>
+                        <td className="col-partible">{c.proveedor?.nombre ?? "—"}</td>
                         <td>{c.categoria_display}</td>
                         <td className="col-opcional-2">{c.tipo_display}</td>
                         <td>{formatFecha(c.fecha)}</td>

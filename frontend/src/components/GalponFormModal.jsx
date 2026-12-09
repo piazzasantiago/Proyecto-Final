@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { listOperarios } from "../api/usuarios";
 import { traerTodas } from "../api/paginado";
 import Combobox from "./Combobox";
+import { avisarClicFuera } from "../utils/modal";
 
 const emptyForm = {
   galpon: "",
@@ -83,7 +84,7 @@ export default function GalponFormModal({ initialData, onClose, onSubmit }) {
   }
 
   return (
-    <div className="modal-overlay active" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="modal-overlay active" onClick={avisarClicFuera}>
       <div className="modal-card">
         <div className="modal-header">
           <h3>{isEdit ? "Editar galpón" : "Nuevo galpón"}</h3>

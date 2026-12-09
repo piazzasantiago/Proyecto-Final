@@ -8,6 +8,7 @@ import {
   desactivarProducto,
 } from "../api/productos";
 import ProductoFormModal from "../components/ProductoFormModal";
+import IconoHuevo from "../components/IconoHuevo";
 import { useAuth } from "../context/AuthContext";
 import { useDialogo } from "../components/Dialogo";
 import Paginacion, { useTamanoPagina } from "../components/Paginacion";
@@ -190,7 +191,7 @@ export default function ProductosPage() {
                   onClick={() => { setSelectedId(p.id_producto); setActionError(null); }}
                 >
                   <div className="pc-top">
-                    <div className="pc-icon"><i className="fa-solid fa-egg"></i></div>
+                    <div className={`pc-icon ${p.estado !== "A" ? "pc-icon-inactivo" : ""}`}><IconoHuevo /></div>
                     <span className={`badge ${p.estado === "A" ? "badge-green" : "badge-red"}`}>
                       {p.estado_display}
                     </span>
