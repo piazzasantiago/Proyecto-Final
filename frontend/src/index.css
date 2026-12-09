@@ -638,6 +638,8 @@
     width:100%; padding:10px 12px; border:1.5px solid var(--gray-300); border-radius:9px;
     font-size:14.5px; font-family:inherit; color:var(--gray-900); background:var(--surface);
   }
+  /* Fecha y hora en dos campos lado a lado (components/CampoFechaHora.jsx) */
+  .campo-fecha-hora{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px;}
   .form-group input:focus, .form-group select:focus, .form-group textarea:focus{
     outline:none; border-color:var(--green-600); box-shadow:0 0 0 3px var(--green-100);
   }

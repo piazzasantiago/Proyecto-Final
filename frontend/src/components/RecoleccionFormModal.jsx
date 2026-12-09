@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createRecoleccion, updateRecoleccion } from "../api/recolecciones";
 import Combobox from "./Combobox";
 import { avisarClicFuera } from "../utils/modal";
+import CampoFechaHora from "./CampoFechaHora";
 
 // Debe coincidir con el max_length de `observaciones` en el serializer.
 const OBSERVACIONES_MAX = 500;
@@ -220,9 +221,8 @@ export default function RecoleccionFormModal({
 
               <div className="form-group full">
                 <label>Fecha y hora</label>
-                <input
+                <CampoFechaHora
                   name="fecha"
-                  type="datetime-local"
                   value={form.fecha}
                   onChange={handleChange}
                   onInvalid={handleFechaInvalid}
