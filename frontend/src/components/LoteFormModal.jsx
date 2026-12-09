@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createLote, updateLote } from "../api/lotes";
 import Combobox from "./Combobox";
+import { avisarClicFuera } from "../utils/modal";
 
 const SEMANAS = [1, 2, 3, 4];
 
@@ -170,7 +171,7 @@ export default function LoteFormModal({
   }
 
   return (
-    <div className="modal-overlay active" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="modal-overlay active" onClick={avisarClicFuera}>
       <div className="modal-card" style={{ maxWidth: 640 }}>
         <div className="modal-header">
           <h3>{isEdit ? "Editar lote" : "Nuevo lote"}</h3>

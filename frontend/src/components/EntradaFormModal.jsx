@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { createEntrada, updateEntrada } from "../api/entradas";
 import Combobox from "./Combobox";
+import { avisarClicFuera } from "../utils/modal";
+import CampoFechaHora from "./CampoFechaHora";
 
 // Debe coincidir con el max_length de `observaciones` en el serializer.
 const OBSERVACIONES_MAX = 500;
@@ -180,7 +182,7 @@ export default function EntradaFormModal({
   return (
     <div
       className="modal-overlay active"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      onClick={avisarClicFuera}
     >
       <div className="modal-card" style={{ maxWidth: 760 }}>
         <div className="modal-header">
@@ -229,9 +231,8 @@ export default function EntradaFormModal({
 
               <div className="form-group full">
                 <label>Fecha y hora</label>
-                <input
+                <CampoFechaHora
                   name="fecha"
-                  type="datetime-local"
                   value={form.fecha}
                   onChange={handleChange}
                   onInvalid={handleFechaInvalid}

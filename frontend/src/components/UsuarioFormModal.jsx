@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import CampoPassword from "./CampoPassword";
 import Combobox from "./Combobox";
+import { avisarClicFuera } from "../utils/modal";
 
 const emptyForm = {
   nombre: "",
@@ -75,7 +76,7 @@ export default function UsuarioFormModal({ initialData, onClose, onSubmit }) {
   }
 
   return (
-    <div className="modal-overlay active" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="modal-overlay active" onClick={avisarClicFuera}>
       <div className="modal-card">
         <div className="modal-header">
           <h3>{isEdit ? "Editar usuario" : "Nuevo usuario"}</h3>

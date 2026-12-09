@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { getResumenDashboard } from "../api/dashboard";
 import { useAuth } from "../context/AuthContext";
 import { Bloque } from "../components/Esqueleto";
+import IconoHuevo from "../components/IconoHuevo";
 
 // Ícono de cada tipo de alerta. La clave la define el backend (TiposAlerta);
 // el dibujo es cosa de la pantalla, por eso el mapa vive acá.
@@ -14,15 +15,9 @@ const ICONO_ALERTA = {
   sin_recoleccion: "fa-calendar-xmark",
 };
 
-// Tonos que se van turnando en las tarjetas de stock. En la granja son tres
-// productos (huevo Nº1, Nº2 y Nº3), pero si mañana hay más, el cuarto vuelve
-// a empezar la vuelta.
-const TONOS = [
-  { clase: "stock-tono-a", color: "var(--green-600)" },
-  { clase: "stock-tono-b", color: "var(--gold-500)" },
-  { clase: "stock-tono-c", color: "var(--gray-500)" },
-  { clase: "stock-tono-d", color: "var(--green-800)" },
-];
+// Colores de las barras de stock: una escala de verdes (ver --serie-* en
+// index.css). Si hay más productos que colores, se vuelve a empezar la vuelta.
+const SERIES = ["var(--serie-1)", "var(--serie-2)", "var(--serie-3)", "var(--serie-4)"];
 
 const entero = (valor) => Number(valor ?? 0).toLocaleString("es-AR");
 
@@ -372,13 +367,13 @@ function Produccion({ dias, hoy, huevosHoy, delta }) {
  * Etiqueta de la tarjeta de stock: el tamaño del huevo si la descripción es
  * corta («Grande», «Mediano») y, si el producto está dado de baja, eso.
  */
-function Etiqueta({ item, tono }) {
+function Etiqueta({ item }) {
   if (item.estado === "I") {
     return <span className="stock-size-tag stock-tono-c">Inactivo</span>;
   }
   const texto = (item.descripcion || "").trim();
   if (!texto || texto.length > 16) return null;
-  return <span className={`stock-size-tag ${tono}`}>{texto}</span>;
+  return <span className="stock-size-tag stock-tono-c">{texto}</span>;
 }
 
 /** Quita el «Lote X · Galpón Y — » del comienzo: ya va como título de la fila. */
@@ -745,26 +740,26 @@ export default function DashboardPage() {
             {stock.items.map((item, indice) => (
               <span
                 key={item.id_producto}
-                style={{ flexGrow: Math.max(item.stock, 0), background: TONOS[indice % TONOS.length].color }}
+                style={{ flexGrow: Math.max(item.stock, 0), background: SERIES[indice % SERIES.length] }}
                 title={`${item.producto}: ${decimal(item.porcentaje, 0)}%`}
               ></span>
             ))}
           </div>
           <div className="stock-grid">
             {stock.items.map((item, indice) => {
-              const tono = TONOS[indice % TONOS.length];
+              const color = SERIES[indice % SERIES.length];
               const cuerpo = (
                 <>
-                  <div className={`stock-icon stock-icon-dato ${tono.clase}`}>
-                    <i className="fa-solid fa-egg"></i>
+                  <div className="stock-icon stock-icon-dato">
+                    <IconoHuevo className="stock-huevo" />
                   </div>
                   <div className="stock-value">{entero(item.stock)}</div>
                   <div className="stock-label">{item.producto}</div>
-                  <Etiqueta item={item} tono={tono.clase} />
+                  <Etiqueta item={item} />
                   <div className="stock-bar" title={`${decimal(item.porcentaje, 0)}% del total`}>
                     <div
                       className="stock-bar-fill"
-                      style={{ width: `${Math.min(Math.max(item.porcentaje, 0), 100)}%`, background: tono.color }}
+                      style={{ width: `${Math.min(Math.max(item.porcentaje, 0), 100)}%`, background: color }}
                     ></div>
                   </div>
                   <div className="stock-pct">{decimal(item.porcentaje, 0)}% del total</div>

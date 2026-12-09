@@ -221,16 +221,15 @@ function GraficosDescartes({ informe }) {
   );
 }
 
-function Kpi({ icono, fondo, color, valor, etiqueta }) {
+/** Un dato del resumen del período: la etiqueta arriba y el número grande, con su unidad. */
+function Dato({ etiqueta, valor, unidad }) {
   return (
-    <div className="kpi-card">
-      <div className="kpi-top">
-        <div className="kpi-icon" style={{ background: fondo, color }}>
-          <i className={`fa-solid ${icono}`}></i>
-        </div>
-      </div>
-      <div className="value">{valor}</div>
-      <div className="label">{etiqueta}</div>
+    <div className="resumen-dato">
+      <span className="resumen-etiqueta">{etiqueta}</span>
+      <span className="resumen-valor">
+        {valor}
+        {unidad && valor !== "—" && <small>{unidad}</small>}
+      </span>
     </div>
   );
 }
@@ -488,7 +487,7 @@ export default function InformesPage() {
           {tab === "descartes" && informe.resumen && Object.keys(informe.resumen).length > 0 && (
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
               {Object.entries(informe.resumen).map(([tipo, n]) => (
-                <span key={tipo} className="badge badge-green">{tipo}: {n}</span>
+                <span key={tipo} className="chip">{tipo}: {n}</span>
               ))}
             </div>
           )}
@@ -523,24 +522,15 @@ export default function InformesPage() {
 
       {informe && !loading && !error && !periodoInvalido && tab === "indicadores" && (
         <>
-          <div className="kpi-grid">
-            <Kpi
-              icono="fa-chart-line" fondo="var(--gold-100)" color="var(--gold-texto)"
-              valor={informe.resumen.postura_promedio === null ? "—" : `${nfDecimal.format(informe.resumen.postura_promedio)} %`}
-              etiqueta="Postura promedio del período"
+          <div className="card resumen-indicadores">
+            <Dato
+              etiqueta="Postura promedio"
+              valor={informe.resumen.postura_promedio === null ? "—" : nfDecimal.format(informe.resumen.postura_promedio)}
+              unidad="%"
             />
-            <Kpi
-              icono="fa-egg" fondo="var(--green-100)" color="var(--green-700)"
-              valor={nfEntero.format(informe.resumen.huevos_producidos)} etiqueta="Huevos producidos"
-            />
-            <Kpi
-              icono="fa-box-open" fondo="var(--red-100)" color="var(--red-500)"
-              valor={nfEntero.format(informe.resumen.descartes_registrados)} etiqueta="Descartes registrados"
-            />
-            <Kpi
-              icono="fa-skull" fondo="var(--red-100)" color="var(--red-500)"
-              valor={nfEntero.format(informe.resumen.mortandad_total)} etiqueta="Mortandad (gallinas)"
-            />
+            <Dato etiqueta="Huevos producidos" valor={nfEntero.format(informe.resumen.huevos_producidos)} />
+            <Dato etiqueta="Descartes registrados" valor={nfEntero.format(informe.resumen.descartes_registrados)} />
+            <Dato etiqueta="Mortandad" valor={nfEntero.format(informe.resumen.mortandad_total)} unidad="gallinas" />
           </div>
 
           <div className="card">
@@ -560,12 +550,12 @@ export default function InformesPage() {
 
             <GraficoIndicador serie={informe.serie} objetivo={objetivoNumero} unidad={informe.unidad} />
 
-            <div style={{ display: "flex", gap: 20, flexWrap: "wrap", marginTop: 12 }}>
-              <span className="legend-item"><span className="legend-dot" style={{ background: "var(--serie-real)" }}></span> Valor real</span>
-              {objetivoNumero !== null && (
-                <span className="legend-item"><span className="legend-dot" style={{ background: "#c9962b" }}></span> Valor objetivo</span>
-              )}
-            </div>
+            {objetivoNumero !== null && (
+              <div className="grafico-leyenda">
+                <span><i className="leyenda-linea"></i> Valor real</span>
+                <span><i className="leyenda-linea leyenda-objetivo"></i> Valor objetivo</span>
+              </div>
+            )}
 
             {informe.promedio !== null && (
               <div className="form-hint" style={{ marginTop: 10, fontSize: 14 }}>

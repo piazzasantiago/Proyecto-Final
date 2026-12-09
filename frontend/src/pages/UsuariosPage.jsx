@@ -19,8 +19,6 @@ import { EsqueletoTarjetas } from "../components/Esqueleto";
 
 import AyudaSeccion from "../components/AyudaSeccion";
 import CerrarDetalle from "../components/CerrarDetalle";
-// Clase del badge según el rol, para diferenciarlos de un vistazo.
-const BADGE_ROL = { A: "badge-gold", O: "badge-green", C: "badge-gray" };
 
 function iniciales(u) {
   return `${u.nombre?.[0] ?? ""}${u.apellido?.[0] ?? ""}`.toUpperCase();
@@ -220,7 +218,7 @@ export default function UsuariosPage() {
                   <div className="uc-nombre">{u.nombre_completo}</div>
                   <div className="uc-usuario">{u.usuario}</div>
                   <div className="uc-badges">
-                    <span className={`badge ${BADGE_ROL[u.rol] ?? ""}`}>{u.rol_display}</span>
+                    <span className="badge badge-rol">{u.rol_display}</span>
                     <span className={`badge ${u.estado === "A" ? "badge-green" : "badge-red"}`}>
                       {u.estado_display}
                     </span>
@@ -251,7 +249,7 @@ export default function UsuariosPage() {
                     <div className="sub">{selected.usuario}</div>
                   </div>
                 </div>
-                <span className={`badge ${BADGE_ROL[selected.rol] ?? ""}`}>{selected.rol_display}</span>
+                <span className="badge badge-rol">{selected.rol_display}</span>
                 <AuditoriaBoton auditoria={selected.auditoria} />
               </div>
 
